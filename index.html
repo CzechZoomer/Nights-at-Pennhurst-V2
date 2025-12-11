@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asylum Watch</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <style>
+        /* Critical minimal styles to prevent FOUC */
+        body {
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        #game-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game-container">
+        <!-- 3D View -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Main Office UI Overlay (Buttons need to stay on top) -->
+        <div id="office-ui" class="ui-layer">
+            <div id="interactables">
+                <div id="controls-info">
+                    <p>WASD - Doors/Window</p>
+                    <p>S - Camera System</p>
+                    <p>V - Fix Vent</p>
+                    <p>T - Taser</p>
+                    <p>F - Flashlight</p>
+                    <p>H - Hide</p>
+                </div>
+                <!-- Controls are keyboard only now (except Camera button) -->
+                <div id="tool-bar">
+                    <button id="camera-btn" class="tool-btn">📷 CAMERA</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Camera Interface (Hidden by default) -->
+        <div id="camera-ui" class="hidden">
+            <div id="camera-layout">
+                <div id="camera-feed">
+                    <div id="static-overlay"></div>
+                    <div id="camera-label">CAM 01</div>
+                </div>
+
+                <div id="map-container">
+                    <div id="camera-map">
+                        <!-- YOU (Office) -->
+                        <div class="map-room"
+                            style="bottom: 10px; left: 50%; width: 60px; height: 50px; transform: translateX(-50%); border: 2px solid white;">
+                            <div
+                                style="position:absolute; bottom:5px; width:100%; text-align:center; font-size:10px; color:white;">
+                                YOU</div>
+                            <div style="width:10px; height:10px; background:white; margin: 15px auto;"></div>
+                        </div>
+
+                        <!-- West Hall (Left) -->
+                        <div class="map-room"
+                            style="bottom: 10px; left: 20%; width: 50px; height: 80px; border: 2px solid white;"></div>
+                        <button class="cam-select map-btn" style="bottom: 20px; left: 20%;" data-cam="3">CAM 2B</button>
+                        <button class="cam-select map-btn" style="bottom: 70px; left: 20%;" data-cam="5">CAM 2A</button>
+
+                        <!-- East Hall (Right) -->
+                        <div class="map-room"
+                            style="bottom: 10px; right: 20%; width: 50px; height: 80px; border: 2px solid white;"></div>
+                        <button class="cam-select map-btn" style="bottom: 20px; right: 20%;" data-cam="4">CAM
+                            4B</button>
+                        <button class="cam-select map-btn" style="bottom: 70px; right: 20%;" data-cam="6">CAM
+                            4A</button>
+
+                        <!-- Main Hall (Center) -->
+                        <div class="map-room"
+                            style="bottom: 70px; left: 40%; width: 20%; height: 100px; border: 2px solid white;"></div>
+                        <!-- Connector -->
+
+                        <!-- Show Stage (Top Center) -->
+                        <div class="map-room"
+                            style="top: 80px; left: 35%; width: 30%; height: 80px; border: 2px solid white;"></div>
+                        <button class="cam-select map-btn" style="top: 90px; left: 35%;" data-cam="7">CAM 1A</button>
+
+                        <!-- Backstage (Top Left) -->
+                        <div class="map-room"
+                            style="top: 100px; left: 10%; width: 60px; height: 60px; border: 2px solid white;"></div>
+                        <button class="cam-select map-btn" style="top: 110px; left: 10%;" data-cam="8">CAM 5</button>
+
+                        <!-- Restrooms/Kitchen (Right) -->
+                        <div class="map-room"
+                            style="top: 80px; right: 10%; width: 60px; height: 100px; border: 2px solid white;"></div>
+                        <button class="cam-select map-btn" style="top: 90px; right: 10%;" data-cam="2">CAM 7</button>
+
+                        <!-- Pirate Cove (Mid Left) -->
+                        <div class="map-room"
+                            style="bottom: 100px; left: 5%; width: 50px; height: 60px; border: 2px solid white;"></div>
+                        <button class="cam-select map-btn" style="bottom: 110px; left: 5%;" data-cam="1">CAM 1C</button>
+
+                    </div>
+                    <button id="close-camera" class="tool-btn red">EXIT CAMERA</button>
+                </div>
+            </div>
+            <!-- Closing camera-layout was here, now encompassing map -->
+        </div>
+
+        <!-- Heads Up Display -->
+        <div id="hud">
+            <div class="stat-bar" id="health-container">
+                <span>HEALTH</span>
+                <div class="bar-track">
+                    <div id="health-bar" class="bar-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="stat-bar" id="power-container">
+                <span>POWER</span>
+                <div class="bar-track">
+                    <div id="power-bar" class="bar-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="stat-bar" id="sanity-container">
+                <span>SANITY</span>
+                <div class="bar-track">
+                    <div id="sanity-bar" class="bar-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="stat-bar" id="humidity-container">
+                <span>HUMIDITY</span>
+                <div class="bar-track">
+                    <div id="humidity-bar" class="bar-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            <div id="time-display">12:00 AM</div>
+        </div>
+
+        <!-- Alarm Overlay -->
+        <div id="alarm-overlay" class="hidden"></div>
+
+        <!-- Blood Overlay -->
+        <div id="blood-overlay" class="hidden"></div>
+
+        <!-- Jumpscare Overlay -->
+        <div id="jumpscare" class="hidden"></div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over" class="hidden">
+            <h1>GAME OVER</h1>
+            <p id="death-reason"></p>
+            <button onclick="location.reload()">TRY AGAIN</button>
+        </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+</body>
+
+</html>

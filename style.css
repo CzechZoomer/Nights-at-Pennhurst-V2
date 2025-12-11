@@ -1,0 +1,458 @@
+:root {
+    --bg-color: #050505;
+    --text-color: #aaddaa;
+    --danger-color: #900;
+    --ui-bg: rgba(0, 20, 0, 0.8);
+    --scanline-color: rgba(0, 255, 0, 0.1);
+}
+
+body {
+    font-family: 'Courier New', Courier, monospace;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    overflow: hidden;
+    user-select: none;
+}
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* --- Views --- */
+#office-ui,
+#camera-ui,
+#jumpscare,
+#game-over {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* --- MAIN MENU --- */
+#main-menu {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Semi transparent background with image */
+    background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.3)), url('assets/texture_menu_bg.png') no-repeat center center;
+    background-size: cover;
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+#main-menu.hidden {
+    display: none;
+}
+
+.glitch-title {
+    font-size: 4rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    position: relative;
+    text-shadow: 2px 2px #ff0000;
+    animation: glitch 1s infinite alternate-reverse;
+}
+
+.glitch-title::before,
+.glitch-title::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    /* Removed background: #000 to fix "black brick" */
+}
+
+.glitch-title::before {
+    left: 2px;
+    text-shadow: -1px 0 #00ffea;
+    clip: rect(24px, 550px, 90px, 0);
+    animation: glitch-anim-2 3s infinite linear alternate-reverse;
+}
+
+.glitch-title::after {
+    left: -2px;
+    text-shadow: -1px 0 #ff00ea;
+    clip: rect(85px, 550px, 140px, 0);
+    animation: glitch-anim 2.5s infinite linear alternate-reverse;
+}
+
+@keyframes glitch {
+    0% {
+        transform: skew(0deg);
+    }
+
+    20% {
+        transform: skew(-2deg);
+    }
+
+    40% {
+        transform: skew(2deg);
+    }
+
+    60% {
+        transform: skew(0deg);
+    }
+
+    80% {
+        transform: skew(1deg);
+    }
+
+    100% {
+        transform: skew(0deg);
+    }
+}
+
+.menu-options {
+    margin-top: 50px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 300px;
+}
+
+.menu-btn {
+    padding: 15px;
+    background: #222;
+    border: 2px solid #555;
+    color: #fff;
+    font-size: 1.5rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+}
+
+.menu-btn:hover {
+    background: #440000;
+    border-color: #f00;
+    color: #f00;
+}
+
+.setting-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.setting-row label {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+.setting-row select,
+.setting-row input {
+    padding: 5px;
+    background: #111;
+    border: 1px solid #444;
+    color: #fff;
+    font-family: inherit;
+}
+
+.credits {
+    position: absolute;
+    bottom: 20px;
+    font-size: 0.8rem;
+    color: #444;
+}
+
+
+/* --- Office UI --- */
+.ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    /* Let clicks pass to canvas if no button hit */
+    z-index: 10;
+}
+
+
+/* --- Controls --- */
+#interactables {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    /* Let clicks pass through if needed, but buttons need pointer-events auto */
+}
+
+/* --- Controls (Duct Tape Style) --- */
+.control-btn,
+.tool-btn,
+.cam-select {
+    pointer-events: auto;
+    /* Silver Duct Tape Look */
+    background: linear-gradient(135deg, #d3d3d3, #a9a9a9);
+    border: none;
+    color: #111;
+    /* Marker black */
+    cursor: pointer;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: all 0.1s;
+
+    /* Irregular Tape Shape */
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+    padding: 10px 15px;
+    transform: rotate(-1deg);
+    margin: 5px;
+    clip-path: polygon(2% 0%, 100% 2%, 98% 100%, 0% 98%);
+}
+
+.map-btn {
+    position: absolute;
+    width: 60px;
+    height: 35px;
+    /* Reset margins for absolute positioning */
+    margin: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 10px;
+    line-height: 1;
+}
+
+.control-btn:hover,
+.tool-btn:hover,
+.cam-select:hover {
+    background: linear-gradient(135deg, #e0e0e0, #c0c0c0);
+    transform: scale(1.05) rotate(1deg);
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.6);
+}
+
+.control-btn.active {
+    /* Red Tape? Or LED? Let's make it look like red tape placed over it */
+    background: linear-gradient(135deg, #ff6666, #cc0000);
+    color: white;
+}
+
+/* --- HUD (Duct Tape) --- */
+.stat-bar {
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #d3d3d3, #a9a9a9);
+    padding: 8px 15px;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+    clip-path: polygon(0% 2%, 98% 0%, 100% 98%, 2% 100%);
+    transform: rotate(0.5deg);
+    color: #000;
+    font-weight: bold;
+    z-index: 500;
+    /* High Z-index */
+    position: relative;
+    /* Ensure z-index applies */
+}
+
+/* HUD Container */
+#hud {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    /* Right Upper Corner */
+    width: 300px;
+    pointer-events: none;
+    z-index: 500;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.stat-bar span {
+    display: inline-block;
+    width: 70px;
+    font-size: 0.9rem;
+    font-family: 'Arial Black', sans-serif;
+    /* Marker-like bold */
+}
+
+.bar-track {
+    display: inline-block;
+    width: 180px;
+    height: 12px;
+    background: #555;
+    /* Dark backing inside tape */
+    border: 1px solid #333;
+    vertical-align: middle;
+}
+
+.bar-fill {
+    height: 100%;
+    transition: width 0.2s;
+    /* Colored Tape Strips inside */
+}
+
+#health-bar {
+    background: #d00;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+#power-bar {
+    background: #dd0;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+#sanity-bar {
+    background: #0aa;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+#humidity-bar {
+    background: #0088ff;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+#time-display {
+    text-align: right;
+    font-size: 2rem;
+    color: #eee;
+    text-shadow: 2px 2px 0 #000;
+    margin-top: 15px;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    /* Maybe put time on a piece of tape too? */
+    background: linear-gradient(135deg, #222, #111);
+    padding: 5px 10px;
+    display: inline-block;
+    border: 2px solid #555;
+    transform: rotate(-1deg);
+}
+
+
+
+/* --- Effects --- */
+#static-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(0deg,
+            rgba(0, 255, 0, 0.1),
+            rgba(0, 255, 0, 0.1) 1px,
+            transparent 1px,
+            transparent 2px);
+    pointer-events: none;
+    animation: scanline 5s linear infinite;
+    mix-blend-mode: overlay;
+}
+
+@keyframes scanline {
+    0% {
+        background-position: 0 0;
+    }
+
+    100% {
+        background-position: 0 100%;
+    }
+}
+
+#jumpscare {
+    background: black url('https://placeholder.com/jumpscare_placeholder') no-repeat center center;
+    background-size: contain;
+    z-index: 100;
+}
+
+#blood-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, transparent 20%, rgba(200, 0, 0, 0.8) 100%);
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0;
+    transition: opacity 2s;
+}
+
+#blood-overlay.active {
+    animation: flashBlood 0.5s ease-out forwards;
+}
+
+@keyframes flashBlood {
+    0% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+#game-over {
+    background: rgba(0, 0, 0, 0.9);
+    /* Almost black */
+    z-index: 2000;
+    /* Topmost - above HUD (500) */
+    color: red;
+    display: none;
+    /* Default hidden, switched to flex by JS or class */
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+#game-over:not(.hidden) {
+    display: flex !important;
+}
+
+#game-over h1 {
+    font-size: 5rem;
+    margin: 0;
+    text-shadow: 0 0 10px red;
+}
+
+#controls-info {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    pointer-events: none;
+    color: #0f0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.2rem;
+    text-shadow: 1px 1px 0 #000;
+}
+
+#controls-info p {
+    margin: 5px 0;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 2px 5px;
+}
+
+#game-over button {
+    margin-top: 20px;
+    padding: 15px 30px;
+    font-size: 1.5rem;
+    background: #300;
+    color: white;
+    border: 2px solid red;
+    cursor: pointer;
+}
+
+#game-over button:hover {
+    background: red;
+    color: black;
+}
